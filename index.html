@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Julien Eyraud | Data Science & Quantitative Engineering</title>
+    <meta name="description" content="Julien Eyraud - Engineering student specializing in machine learning, quantitative methods, and statistical computing. Seeking internship opportunities from June 2026.">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: '#00d4ff',
+                        secondary: '#7c3aed',
+                        dark: '#050508',
+                        surface: '#0a0a0f',
+                        'surface-elevated': '#111118',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                        'slide-up': 'slideUp 0.6s ease-out forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050508;
+            color: #e2e8f0;
+        }
+        
+        /* Mathematical Grid Background */
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .bg-grid-fine {
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        /* Noise Texture */
+        .noise {
+            position: relative;
+        }
+        .noise::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050508;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        /* Selection */
+        ::selection {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .glass {
+            background: rgba(17, 17, 24, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Mathematical pattern overlay */
+        .math-pattern {
+            background-image: radial-gradient(circle at 1px 1px, rgba(0, 212, 255, 0.15) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px rgba(0, 212, 255, 0.1);
+        }
+
+        /* Terminal cursor effect for headers */
+        .cursor-blink::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+            color: #00d4ff;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Download button specific hover effect */
+        .download-btn {
+            transition: all 0.3s ease;
+        }
+        .download-btn:hover svg {
+            transform: translateY(2px);
+        }
+    </style>
+</head>
+<body class="bg-dark text-gray-200 font-sans antialiased bg-grid noise overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="font-mono text-primary font-medium tracking-wider text-sm">
+                JE_<span class="text-gray-400">portfolio</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-400">
+                <a href="#about" class="hover:text-primary transition-colors">About</a>
+                <a href="#education" class="hover:text-primary transition-colors">Education</a>
+                <a href="#experience" class="hover:text-primary transition-colors">Experience</a>
+                <a href="#projects" class="hover:text-primary transition-colors">Projects</a>
+                <a href="#skills" class="hover:text-primary transition-colors">Skills</a>
+                
+                <!-- Download Resume Button in Nav -->
+                <a href="/mnt/kimi/upload/CV_EYRAUD_English (3).pdf" 
+                   download="Julien_Eyraud_Resume.pdf"
+                   class="flex items-center gap-2 px-4 py-2 border border-primary/30 text-primary hover:bg-primary/10 transition-all rounded-sm group">
+                    <svg class="w-4 h-4 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>Resume</span>
+                </a>
+                
+                <a href="#contact" class="px-4 py-2 bg-primary/10 text-primary hover:bg-primary/20 transition-all rounded-sm">Contact</a>
+            </div>
+
+            <!-- Mobile menu button -->
+            <button id="mobile-menu-btn" class="md:hidden text-gray-300 hover:text-primary">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-b border-white/5">
+            <div class="px-6 py-4 space-y-3 text-sm">
+                <a href="#about" class="block text-gray-400 hover:text-primary">About</a>
+                <a href="#education" class="block text-gray-400 hover:text-primary">Education</a>
+                <a href="#experience" class="block text-gray-400 hover:text-primary">Experience</a>
+                <a href="#projects" class="block text-gray-400 hover:text-primary">Projects</a>
+                <a href="#skills" class="block text-gray-400 hover:text-primary">Skills</a>
+                <a href="/mnt/kimi/upload/CV_EYRAUD_English (3).pdf" 
+                   download="Julien_Eyraud_Resume.pdf"
+                   class="block text-primary flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Download Resume
+                </a>
+                <a href="#contact" class="block text-primary">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+        <!-- Abstract mathematical visualization background -->
+        <div class="absolute inset-0 opacity-20">
+            <svg class="w-full h-full" viewBox="0 0 800 600" preserveAspectRatio="none">
+                <path d="M0,300 Q200,200 400,300 T800,300" stroke="#00d4ff" stroke-width="0.5" fill="none" opacity="0.3"/>
+                <path d="M0,350 Q200,250 400,350 T800,350" stroke="#7c3aed" stroke-width="0.5" fill="none" opacity="0.3"/>
+                <line x1="100" y1="0" x2="100" y2="600" stroke="#ffffff" stroke-width="0.2" opacity="0.1"/>
+                <line x1="300" y1="0" x2="300" y2="600" stroke="#ffffff" stroke-width="0.2" opacity="0.1"/>
+                <line x1="500" y1="0" x2="500" y2="600" stroke="#ffffff" stroke-width="0.2" opacity="0.1"/>
+                <line x1="700" y1="0" x2="700" y2="600" stroke="#ffffff" stroke-width="0.2" opacity="0.1"/>
+            </svg>
+        </div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+            <div class="inline-block mb-4 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono tracking-wider opacity-0 animate-fade-in" style="animation-delay: 0.1s">
+                AVAILABLE FOR INTERNSHIP IN JUNE 2026
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 opacity-0 animate-slide-up" style="animation-delay: 0.2s">
+                <span class="text-white">Julien Eyraud</span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-400 mb-8 font-light opacity-0 animate-slide-up" style="animation-delay: 0.3s">
+                Quantitative Data Science · Machine Learning · Statistical Modeling
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-mono text-gray-500 mb-12 opacity-0 animate-slide-up" style="animation-delay: 0.4s">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+                    Machine Learning
+                </span>
+                <span class="text-gray-700">|</span>
+                <span>Statistical Inference</span>
+                <span class="text-gray-700">|</span>
+                <span>Monte Carlo Methods</span>
+                <span class="text-gray-700">|</span>
+                <span>Time Series & Optimization</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center opacity-0 animate-slide-up" style="animation-delay: 0.5s">
+                <a href="#experience" class="px-8 py-3 bg-primary text-dark font-semibold rounded hover:bg-primary/90 transition-all hover:scale-105">
+                    View Experience
+                </a>
+                <a href="#contact" class="px-8 py-3 border border-white/20 text-white rounded hover:bg-white/5 transition-all">
+                    Get in Touch
+                </a>
+                
+                <!-- Secondary Download Button in Hero -->
+                <a href="/mnt/kimi/upload/CV_EYRAUD_English (3).pdf" 
+                   download="Julien_Eyraud_Resume.pdf"
+                   class="group flex items-center gap-2 px-6 py-3 text-gray-400 hover:text-primary transition-all rounded border border-transparent hover:border-white/10 hover:bg-white/5">
+                    <svg class="w-5 h-5 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span class="font-mono text-sm">Download Resume</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About / Education Section -->
+    <section id="about" class="py-24 relative">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-start">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                        <span class="text-primary font-mono text-xl">01.</span>
+                        <span>Profile</span>
+                    </h2>
+                    <div class="space-y-4 text-gray-400 leading-relaxed">
+                        <p>
+                            Engineering student at <span class="text-white font-medium">ENSIIE (Mines-Télécom)</span>, 
+                            specializing in <span class="text-primary">probability theory, statistics, and machine learning</span>.
+                            Strong focus on quantitative modeling, statistical inference, and data-driven decision systems.
+                        </p>
+
+                        <p>
+                            Currently completing an exchange semester at <span class="text-white font-medium">NTNU (Norway)</span>,
+                            with coursework centered on <span class="text-primary">computer-intensive methods</span>,
+                            Monte Carlo simulations, recommender systems, and AI techniques.
+                        </p>
+
+                        <p>
+                            Interested in applying rigorous mathematical and statistical methods to 
+                            <span class="text-primary">real-world large-scale data problems</span>, particularly in 
+                            data science, quantitative research, and machine learning engineering.
+                        </p>
+
+                        <p>
+                            Seeking a <span class="text-primary font-medium">3 to 6 months internship starting June 2026</span>.
+                        </p>
+
+                    </div>
+                </div>
+
+                <div id="education" class="space-y-6">
+                    <h3 class="text-xl font-semibold text-white mb-6 font-mono">Education</h3>
+                    
+                    <div class="relative pl-8 border-l border-white/10 space-y-8">
+                        <div class="relative hover-lift">
+                            <div class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-primary border-4 border-dark"></div>
+                            <div class="glass p-6 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="text-white font-semibold">ENSIIE (Mines-Télécom)</h4>
+                                    <span class="text-xs font-mono text-gray-500">2024-2027</span>
+                                </div>
+                                <p class="text-primary text-sm mb-2">Engineering Degree</p>
+                                <p class="text-sm text-gray-400">Probability, Statistics, Machine Learning, Time Series Analysis, Optimization, Operational Research</p>
+                            </div>
+                        </div>
+
+                        <div class="relative hover-lift">
+                            <div class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-secondary border-4 border-dark"></div>
+                            <div class="glass p-6 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="text-white font-semibold">NTNU Trondheim</h4>
+                                    <span class="text-xs font-mono text-gray-500">Jan-Jun 2026</span>
+                                </div>
+                                <p class="text-secondary text-sm mb-2">Exchange Semester</p>
+                                <p class="text-sm text-gray-400">Computer Intensive Methods, Monte Carlo Simulations, AI Methods, Recommender Systems</p>
+                            </div>
+                        </div>
+
+                        <div class="relative hover-lift">
+                            <div class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-gray-600 border-4 border-dark"></div>
+                            <div class="glass p-6 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="text-white font-semibold">Lycée privé Sainte-Marie Grand Lebrun</h4>
+                                    <span class="text-xs font-mono text-gray-500">2022-2024</span>
+                                </div>
+                                <p class="text-gray-400 text-sm mb-2">Classe Préparatoire aux Grandes Écoles</p>
+                                <p class="text-sm text-gray-500">Intensive preparation in advanced mathematics and physics</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience" class="py-24 bg-surface-elevated/50">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-3xl font-bold mb-12 flex items-center gap-3">
+                <span class="text-primary font-mono text-xl">02.</span>
+                <span>Experience</span>
+            </h2>
+
+            <div class="glass rounded-xl p-8 md:p-12 border border-white/5 hover-lift">
+                <div class="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
+                    <div>
+                        <h3 class="text-2xl font-bold text-white mb-1">Junior Data Scientist</h3>
+                        <p class="text-primary font-mono text-sm">Urssaf Caisse Nationale</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-gray-500 font-mono text-sm">Jun 2025 – Aug 2025</span>
+                        <p class="text-gray-600 text-sm">Montreuil, France</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-gray-300 leading-relaxed mb-8">
+                    <p>
+                        Designed and implemented an <span class="text-white font-semibold">end-to-end fraud detection pipeline</span>
+                        on datasets exceeding <span class="text-primary font-semibold">1 million records</span>,
+                        using Python, Pyspark, pandas, and machine learning models.
+                    </p>
+
+                    <p>
+                        Conducted rigorous <span class="text-white font-semibold">data cleaning, feature engineering,
+                        model training, and performance evaluation</span> to support operational fraud investigation workflows.
+                    </p>
+
+                    <p>
+                        Delivered measurable business impact by <span class="text-primary font-semibold">reducing investigation time by 30%</span>
+                        through automated risk scoring and prioritization mechanisms.
+                    </p>
+
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs font-mono text-gray-400">Python</span>
+                    <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs font-mono text-gray-400">pandas</span>
+                    <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs font-mono text-gray-400">scikit-learn</span>
+                    <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs font-mono text-gray-400">PySpark</span>
+                    <span class="px-3 py-1 bg-white/5 border border-white/10 rounded text-xs font-mono text-gray-400">Statistical Modeling</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-3xl font-bold mb-12 flex items-center gap-3">
+                <span class="text-primary font-mono text-xl">03.</span>
+                <span>Projects</span>
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Project 1: Computer Vision -->
+                <div class="glass rounded-lg p-8 border border-white/5 hover-lift group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 rounded bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-mono text-gray-500">ENSIIE / Telecom SudParis</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-3">Computer Vision Model for Apiary Monitoring</h3>
+                    <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                        Developed a deep learning–based computer vision system to monitor beehive activity.
+                        Trained a <span class="text-primary">YOLO v11 object detection model</span> on
+                        <span class="text-white font-medium">20,000+ labeled images</span>,
+                        incorporating data augmentation and hyperparameter tuning.
+                    </p>
+                    
+                    <div class="flex items-center gap-4 mb-4 text-sm">
+                        <div class="text-primary font-mono">85%+ detection accuracy</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded font-mono">YOLO v11</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">Python</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">OpenCV</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">Data Augmentation</span>
+                    </div>
+                </div>
+
+                <!-- Project 2: Automated Purchasing -->
+                <div class="glass rounded-lg p-8 border border-white/5 hover-lift group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 rounded bg-secondary/10 flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-mono text-gray-500">Personal Project</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-3">Automated Purchasing System</h3>
+                    <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                        Designed and implemented a <span class="text-white font-medium">real-time automated decision system</span>.
+                        Built in C# / WPF with event-driven logic, asynchronous processing,
+                        and low-latency API interactions.
+                    </p>
+                    
+                    <div class="flex items-center gap-4 mb-4 text-sm">
+                        <div class="text-secondary font-mono">Real-time processing</div>
+                        <div class="text-gray-600">|</div>
+                        <div class="text-gray-400 font-mono">Event-driven</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs rounded font-mono">C#</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">WPF</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">REST APIs</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">Async Programming</span>
+                    </div>
+                </div>
+
+                <!-- Project 3: Junior Enterprise -->
+                <div class="glass rounded-lg p-8 border border-white/5 hover-lift group md:col-span-2">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 rounded bg-white/5 flex items-center justify-center text-gray-300 group-hover:bg-white/10 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xs font-mono text-gray-500">Jan 2025 – Jan 2026</span>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-3">Dièse Junior Entreprise - Communication & IT Manager</h3>
+                    <p class="text-gray-400 text-sm mb-4 leading-relaxed">
+                        Led communication and IT operations for a student consulting firm.
+                        Supervised a team of 3 members, managed technical infrastructure,
+                        and developed the company website from scratch
+                        (<a href="https://diese.org" class="text-primary hover:underline">diese.org</a>).
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">Team Leadership</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">Web Development</span>
+                        <span class="px-2 py-1 bg-white/5 text-gray-400 text-xs rounded font-mono">IT Management</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-24 bg-surface-elevated/30">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-3xl font-bold mb-12 flex items-center gap-3">
+                <span class="text-primary font-mono text-xl">04.</span>
+                <span>Technical Skills</span>
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <!-- Programming Languages -->
+                <div class="glass rounded-lg p-8 border border-white/5">
+                    <h3 class="text-lg font-semibold text-white mb-6 font-mono">Programming Languages</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="group">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm text-gray-300">Python</span>
+                                <span class="text-xs font-mono text-gray-500">NumPy · Pandas · TensorFlow · Keras · scikit-learn</span>
+                            </div>
+                            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary w-[95%] rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm text-gray-300">SQL</span>
+                                <span class="text-xs font-mono text-gray-500">Query optimization · analytical workflows</span>
+                            </div>
+                            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-primary/80 w-[85%] rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm text-gray-300">C / C++</span>
+                                <span class="text-xs font-mono text-gray-500">Performance-critical applications</span>
+                            </div>
+                            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-secondary w-[75%] rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm text-gray-300">C#</span>
+                                <span class="text-xs font-mono text-gray-500">WPF, .NET applications</span>
+                            </div>
+                            <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                                <div class="h-full bg-secondary/80 w-[80%] rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Domains & Tools -->
+                <div class="space-y-6">
+                    <div class="glass rounded-lg p-6 border border-white/5 hover-lift">
+                        <h4 class="text-primary font-mono text-sm mb-3">METHODS & THEORY</h4>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-gray-300 text-sm">Probability Theory</span>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-300 text-sm">Statistical Inference</span>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-300 text-sm">Time Series Analysis</span>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-300 text-sm">Monte Carlo Methods</span>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-300 text-sm">Optimization</span>
+                            <span class="text-gray-600">•</span>
+                            <span class="text-gray-300 text-sm">Operational Research</span>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-lg p-6 border border-white/5 hover-lift">
+                        <h4 class="text-secondary font-mono text-sm mb-3">TOOLS & FRAMEWORKS</h4>
+                        <div class="grid grid-cols-2 gap-3 text-sm text-gray-400">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                PySpark / Big Data
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                Git Version Control
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                TensorFlow / Keras
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                scikit-learn
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                Computer Vision 
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                API Integration
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass rounded-lg p-6 border border-white/5 hover-lift">
+                        <h4 class="text-gray-400 font-mono text-sm mb-3">LANGUAGES</h4>
+                        <div class="flex gap-6 text-sm">
+                            <div>
+                                <span class="text-white font-medium">French</span>
+                                <span class="text-gray-600 ml-2 text-xs">Native</span>
+                            </div>
+                            <div>
+                                <span class="text-white font-medium">English</span>
+                                <span class="text-gray-600 ml-2 text-xs">C1</span>
+                            </div>
+                            <div>
+                                <span class="text-white font-medium">Spanish</span>
+                                <span class="text-gray-600 ml-2 text-xs">B2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-3xl font-bold mb-6 flex items-center justify-center gap-3">
+                <span class="text-primary font-mono text-xl">05.</span>
+                <span>Contact</span>
+            </h2>
+            
+            <p class="text-gray-400 mb-12 max-w-2xl mx-auto">
+                Interested in data science, quantitative research, or machine learning engineering roles.
+                Currently seeking a <span class="text-primary">4 to 6 months internship starting June 2026</span>.
+                Open to research-oriented and industry-focused opportunities.
+
+            <div class="glass rounded-2xl p-8 md:p-12 border border-white/5 relative overflow-hidden">
+                <!-- Decorative elements -->
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20"></div>
+                
+                <div class="grid md:grid-cols-3 gap-8 text-left">
+
+                    <a href="https://linkedin.com/in/julien-eyraud" target="_blank" rel="noopener noreferrer" class="group block">
+                        <div class="text-gray-500 text-xs font-mono mb-2">LINKEDIN</div>
+                        <div class="text-white group-hover:text-primary transition-colors flex items-center gap-2">
+                            Julien Eyraud
+                            <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </div>
+                    </a>
+
+                    <a href="https://github.com/julien-eyraud" target="_blank" rel="noopener noreferrer" class="group block">
+                        <div class="text-gray-500 text-xs font-mono mb-2">GITHUB</div>
+                        <div class="text-white group-hover:text-primary transition-colors flex items-center gap-2">
+                            julien-eyraud
+                            <svg class="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                            </svg>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Download Resume Button in Contact Section -->
+                <div class="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row justify-center items-center gap-6">
+                    <div class="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-primary/5 border border-primary/20">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                        </span>
+                        <span class="text-primary font-mono text-sm">Available for internship in June 2026</span>
+                    </div>
+                    
+                    <a href="/mnt/kimi/upload/CV_EYRAUD_English (3).pdf" 
+                       download="Julien_Eyraud_Resume.pdf"
+                       class="group flex items-center gap-2 px-6 py-3 bg-white/5 hover:bg-primary/10 border border-white/10 hover:border-primary/30 text-white hover:text-primary rounded-full transition-all duration-300">
+                        <svg class="w-5 h-5 transition-transform group-hover:translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span class="font-mono text-sm font-medium">Download Full Resume</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-gray-600 text-sm border-t border-white/5">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="font-mono">
+                Julien Eyraud © 2026
+            </div>
+            <div class="flex gap-6">
+                <a href="/mnt/kimi/upload/CV_EYRAUD_English (3).pdf" 
+                   download="Julien_Eyraud_Resume.pdf"
+                   class="hover:text-primary transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    Download Resume
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-slide-up');
+                    entry.target.style.opacity = '1';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all glass cards and sections
+        document.querySelectorAll('.glass, section > div').forEach((el) => {
+            el.style.opacity = '0';
+            observer.observe(el);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add subtle parallax effect to mathematical background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('section:first-of-type svg');
+            if (parallax) {
+                parallax.style.transform = `translateY(${scrolled * 0.4}px)`;
+            }
+        });
+    </script>
+</body>
+</html>
